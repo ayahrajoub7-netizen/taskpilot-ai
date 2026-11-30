@@ -1,0 +1,4 @@
+[
+  {"id": 1, "title": "Review lecture notes", "deadline": "2026-12-04", "priority": "high", "estimated_hours": 2, "status": "pending"},
+  {"id": 2, "title": "Prepare presentation", "deadline": "2026-12-05", "priority": "medium", "estimated_hours": 3, "status": "pending"}
+]
