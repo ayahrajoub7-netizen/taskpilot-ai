@@ -389,6 +389,59 @@ class AgentSession:
 
         return None
 
+    def generate_with_retry(self):
+        max_attempts = 3
+
+        for attempt in range(max_attempts):
+            try:
+                return self.client.models.generate_content(
+                    model=MODEL_NAME,
+                    contents=self.history,
+                    config=self.config,
+                )
+
+            except Exception as exc:
+                code = getattr(exc, "code", None)
+                error_type = type(exc).__name__
+
+                retryable = (
+                    code in (429, 500, 502, 503, 504)
+                    or error_type in (
+                        "ConnectError",
+                        "ConnectTimeout",
+                        "ReadTimeout",
+                        "WriteTimeout",
+                        "ReadError",
+                        "RemoteProtocolError",
+                        "APIConnectionError",
+                        "APITimeoutError",
+                    )
+                    or (
+                        isinstance(exc, RuntimeError)
+                        and "client has been closed" in str(exc)
+                    )
+                )
+
+                if not retryable or attempt == max_attempts - 1:
+                    raise
+
+                logger.warning(
+                    "Gemini retry %s/%s: %s",
+                    attempt + 1,
+                    max_attempts - 1,
+                    error_type,
+                )
+
+                time.sleep(2 ** attempt)
+
+                try:
+                    self.client.close()
+                except Exception:
+                    pass
+
+                self.client = genai.Client(api_key=API_KEY)
+
+
     def run_loop(self):
 
         try:
@@ -408,13 +461,7 @@ class AgentSession:
 
                 self.steps += 1
 
-                response = (
-                    self.client.models.generate_content(
-                        model=MODEL_NAME,
-                        contents=self.history,
-                        config=self.config,
-                    )
-                )
+                response = self.generate_with_retry()
 
                 self.record_usage(response)
 
@@ -472,12 +519,35 @@ class AgentSession:
                 getattr(exc, "code", "unknown"),
             )
 
-            return self.result(
-                "error",
-                "Agent execution failed. "
-                f"Error type: {type(exc).__name__}. "
-                f"Code: {getattr(exc, 'code', 'unknown')}.",
+            approved_actions = [
+                event["tool"]
+                for event in self.trace
+                if event["status"] == "approved"
+            ]
+
+            message = (
+                "The agent could not complete the workflow. "
+                "Please try again."
             )
+
+            if approved_actions:
+                message = (
+                    "The workflow was interrupted, but these "
+                    "approved operations were already executed: "
+                    + ", ".join(approved_actions)
+                    + ". Check the database before retrying."
+                )
+
+            if self.pending_action is not None:
+                return self.result(
+                    "awaiting_approval",
+                    message,
+                    self.pending_action,
+                )
+
+            return self.result("error", message)
+
+
 
     def approve(self, action_id, approved):
 
@@ -495,8 +565,10 @@ class AgentSession:
 
         if action_id != self.pending_action["action_id"]:
             return self.result(
-                "error",
-                "Invalid approval action ID.",
+                "awaiting_approval",
+                "Invalid approval action ID. "
+                "The original action is still pending.",
+                self.pending_action,
             )
 
         call = self.pending_call
