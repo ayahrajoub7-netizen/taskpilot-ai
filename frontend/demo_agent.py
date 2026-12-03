@@ -9,8 +9,17 @@ import time
 import uuid
 from pathlib import Path
 
+import streamlit as st
+
 DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "sample_tasks.json"
-_PENDING = {}  # action_id -> waiting action; removed when used, so it cannot be replayed
+# Like the real agent, keep the session (here: waiting actions) in st.session_state,
+# so app.py's "Clear session" resets it the same way.
+SESSION_KEY = "_taskpilot_demo_agent"
+
+
+def _pending() -> dict:
+    """action_id -> waiting action; removed when used, so it cannot be replayed."""
+    return st.session_state.setdefault(SESSION_KEY, {})
 
 
 def _load_tasks() -> list:
@@ -43,7 +52,7 @@ def _result(status, message, trace, pending_action=None, plan=None) -> dict:
 
 def _ask_approval(trace, tool, arguments, done_message, plan=None) -> dict:
     action_id = uuid.uuid4().hex
-    _PENDING[action_id] = {"tool": tool, "arguments": arguments, "done_message": done_message}
+    _pending()[action_id] = {"tool": tool, "arguments": arguments, "done_message": done_message}
     trace.append({"tool": tool, "arguments": arguments,
                   "result_summary": "Not executed yet: waiting for human approval",
                   "status": "awaiting_approval", "elapsed_ms": 0})
@@ -111,7 +120,7 @@ def run_agent(request: str) -> dict:
 
 
 def resolve_approval(action_id: str, approved: bool) -> dict:
-    action = _PENDING.pop(action_id, None)
+    action = _pending().pop(action_id, None)
     if action is None:
         return _result("error", "Unknown or already used approval.", [])
     if not approved:

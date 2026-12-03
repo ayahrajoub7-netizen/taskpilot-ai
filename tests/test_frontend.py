@@ -9,6 +9,14 @@ from unittest import mock
 
 from streamlit.testing.v1 import AppTest
 
+from frontend import demo_agent
+
+try:  # the real agent exists once feature/agent is merged
+    import agent.core as real_agent
+except Exception:
+    real_agent = None
+REAL_SESSION_KEY = getattr(real_agent, "SESSION_KEY", None)
+
 APP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app.py")
 
 
@@ -83,6 +91,33 @@ class FrontendTest(unittest.TestCase):
             at = self.run_task("Delete task 2")
         self.assertIn("Current data that will change", [c.value for c in at.caption])
         self.assertIn("Tokens used", [m.label for m in at.metric])
+
+    def test_clear_session_resets_agent_and_drops_pending_approval(self):
+        at = self.run_task("Delete the task 'Prepare presentation'.")
+        old_id = at.session_state["workflow"]["last"]["pending_action"]["action_id"]
+        self.assertIn(old_id, at.session_state[demo_agent.SESSION_KEY])
+
+        at.button(key="clear_session").click().run()
+        self.assertFalse(at.exception)
+        self.assertIsNone(at.session_state["workflow"])
+        self.assertNotIn(demo_agent.SESSION_KEY, at.session_state)  # agent session gone
+        self.assertFalse(at.button(key="run_button").disabled)
+
+        # A new request starts a fresh agent session; the old approval is not there.
+        at.text_area(key="request_input").input("Add a task: Gym").run()
+        at.button(key="run_button").click().run()
+        new_id = at.session_state["workflow"]["last"]["pending_action"]["action_id"]
+        self.assertEqual(set(at.session_state[demo_agent.SESSION_KEY]), {new_id})
+
+    @unittest.skipUnless(REAL_SESSION_KEY, "real agent (agent.core.SESSION_KEY) not merged yet")
+    def test_clear_session_resets_real_agent_session(self):
+        os.environ["TASKPILOT_UI_DEMO"] = "0"
+        at = AppTest.from_file(APP, default_timeout=30)
+        at.session_state[REAL_SESSION_KEY] = "old agent session with a pending approval"
+        at.run()
+        at.button(key="clear_session").click().run()
+        self.assertFalse(at.exception)
+        self.assertNotIn(REAL_SESSION_KEY, at.session_state)  # no Gemini call is made
 
 
 if __name__ == "__main__":

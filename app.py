@@ -24,9 +24,15 @@ from config import API_KEY, MODEL_NAME  # importing config also loads .env
 DEMO_MODE = os.getenv("TASKPILOT_UI_DEMO", "0") == "1"
 
 if DEMO_MODE:
-    from frontend.demo_agent import resolve_approval, run_agent
+    import frontend.demo_agent as agent_module
 else:
-    from agent.core import resolve_approval, run_agent
+    import agent.core as agent_module
+
+run_agent = agent_module.run_agent
+resolve_approval = agent_module.resolve_approval
+# The agent keeps its own session (history, pending approval, tool dispatcher) in
+# st.session_state under this key. "Clear session" must remove it as well.
+AGENT_SESSION_KEY = getattr(agent_module, "SESSION_KEY", None)
 
 
 EXAMPLE_TASKS = [
@@ -139,9 +145,14 @@ def set_request(text: str):
 
 
 def clear_session():
+    """Reset the UI *and* the agent session, so no old pending approval stays active."""
     st.session_state.workflow = None
     st.session_state.history = []
     st.session_state.request_input = ""
+    if AGENT_SESSION_KEY:
+        # Dropping the agent session also drops its tool dispatcher, which makes any
+        # pending approval token invalid. The next request starts a fresh session.
+        st.session_state.pop(AGENT_SESSION_KEY, None)
 
 
 def add_result(workflow: dict, result: dict, seconds: float):
@@ -326,7 +337,7 @@ with st.sidebar:
         st.button(label, key=f"example_{label}", on_click=set_request, args=(text,),
                   disabled=waiting)
     st.divider()
-    st.button("🗑️ Clear session", on_click=clear_session)
+    st.button("🗑️ Clear session", key="clear_session", on_click=clear_session)
 
 st.title("🤖 TaskPilot AI")
 st.caption("A tool-using LLM agent for student task management. "
