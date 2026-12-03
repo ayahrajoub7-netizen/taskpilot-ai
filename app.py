@@ -95,6 +95,8 @@ def normalize(result) -> dict:
         "message": redact(result.get("message") or ""),
         "trace": trace,
         "pending_action": result.get("pending_action") or None,
+        "preview": result.get("preview"),   # current data that the pending action would change
+        "usage": result.get("usage") or {}, # token counts for this request (cumulative)
         "plan": result.get("plan") or [],  # optional: high-level steps, if the agent sends them
     }
 
@@ -153,6 +155,11 @@ def add_result(workflow: dict, result: dict, seconds: float):
         finish(workflow)
 
 
+def total_tokens(result: dict):
+    usage = result.get("usage") or {}
+    return usage.get("total_tokens")
+
+
 def finish(workflow: dict):
     decisions = [s for s in workflow["segments"] if s["kind"] == "decision"]
     st.session_state.history.insert(0, {
@@ -161,6 +168,7 @@ def finish(workflow: dict):
         "status": workflow["last"]["status"],
         "tool calls": len(workflow["seen"]),
         "agent time (s)": round(workflow["agent_seconds"], 2),
+        "tokens": total_tokens(workflow["last"]),
         "approved": sum(1 for d in decisions if d["approved"]),
         "rejected": sum(1 for d in decisions if not d["approved"]),
     })
@@ -226,13 +234,25 @@ def render_event(number: int, event: dict):
                 st.error(redact(error))
 
 
-def render_approval(pending: dict):
+def render_approval(pending: dict, preview=None):
     tool = pending.get("tool", "unknown tool")
     action_id = pending.get("action_id", "")
     with st.container(border=True):
         st.warning(f"⚠️ **Approval required.** The agent wants to run `{tool}`. "
                    "This changes your data, so nothing happens until you decide.")
-        st.code(pretty_json(pending.get("arguments", {})), language="json")
+        args_col, preview_col = st.columns(2)
+        with args_col:
+            st.caption("What the agent wants to do")
+            st.code(pretty_json(pending.get("arguments", {})), language="json")
+        with preview_col:
+            if preview is not None:
+                st.caption("Current data that will change")
+                text = pretty_json(preview)
+                if len(text) > 1500:  # long schedules: keep the buttons visible
+                    with st.expander("Show preview"):
+                        st.code(text, language="json")
+                else:
+                    st.code(text, language="json")
         approve_col, reject_col, _ = st.columns([1, 1, 6])
         if approve_col.button("✅ Approve", key=f"approve_{action_id}", type="primary"):
             with st.spinner("Running the approved action..."):
@@ -274,15 +294,18 @@ def render_workflow(workflow: dict):
 
     if last["status"] == "awaiting_approval":
         if last["pending_action"]:
-            render_approval(last["pending_action"])
+            render_approval(last["pending_action"], last["preview"])
         else:
             st.error("The agent is waiting for approval but did not send a pending_action.")
 
     decisions = sum(1 for s in workflow["segments"] if s["kind"] == "decision")
-    tools_col, time_col, decisions_col = st.columns(3)
-    tools_col.metric("Tool calls", len(workflow["seen"]))
-    time_col.metric("Agent time", f"{workflow['agent_seconds']:.2f} s")
-    decisions_col.metric("Human decisions", decisions)
+    tokens = total_tokens(last)
+    columns = st.columns(4 if tokens is not None else 3)
+    columns[0].metric("Tool calls", len(workflow["seen"]))
+    columns[1].metric("Agent time", f"{workflow['agent_seconds']:.2f} s")
+    columns[2].metric("Human decisions", decisions)
+    if tokens is not None:
+        columns[3].metric("Tokens used", f"{tokens:,}" if isinstance(tokens, int) else str(tokens))
 
 
 # ---------------------------------------------------------------- page

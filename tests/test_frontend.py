@@ -1,10 +1,11 @@
 """UI tests for app.py using Streamlit's AppTest (no browser needed).
 
-Most tests use demo mode (TASKPILOT_UI_DEMO=1), so they check the UI flow only,
-not the LLM agent.
+All tests run in demo mode (TASKPILOT_UI_DEMO=1), so they check the UI flow only.
+They never import the real agent and never call the Gemini API.
 """
 import os
 import unittest
+from unittest import mock
 
 from streamlit.testing.v1 import AppTest
 
@@ -61,11 +62,27 @@ class FrontendTest(unittest.TestCase):
         self.assertEqual(at.session_state["workflow"]["last"]["status"], "error")
         self.assertTrue(at.error)
 
-    def test_real_agent_placeholder_does_not_crash(self):
-        os.environ["TASKPILOT_UI_DEMO"] = "0"
-        at = self.run_task("List tasks")
-        self.assertIn(at.session_state["workflow"]["last"]["status"],
-                      {"not_implemented", "completed", "awaiting_approval", "error"})
+    def test_agent_exception_is_shown_not_crashed(self):
+        with mock.patch("frontend.demo_agent.run_agent", side_effect=RuntimeError("boom")):
+            at = self.run_task("List tasks")
+        self.assertEqual(at.session_state["workflow"]["last"]["status"], "error")
+        self.assertIn("RuntimeError", at.session_state["workflow"]["last"]["message"])
+
+    def test_preview_and_tokens_are_shown(self):
+        result = {
+            "status": "awaiting_approval", "message": "Please approve or reject delete_task.",
+            "trace": [{"tool": "delete_task", "arguments": {"task_id": 2},
+                       "result_summary": "Human approval is required.",
+                       "status": "awaiting_approval", "elapsed_ms": 1}],
+            "pending_action": {"action_id": "abc", "tool": "delete_task",
+                               "arguments": {"task_id": 2}},
+            "preview": {"id": 2, "title": "Prepare presentation"},
+            "usage": {"total_tokens": 1234},
+        }
+        with mock.patch("frontend.demo_agent.run_agent", return_value=result):
+            at = self.run_task("Delete task 2")
+        self.assertIn("Current data that will change", [c.value for c in at.caption])
+        self.assertIn("Tokens used", [m.label for m in at.metric])
 
 
 if __name__ == "__main__":
