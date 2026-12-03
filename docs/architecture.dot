@@ -1,0 +1,25 @@
+digraph TaskPilot {
+ graph [rankdir=TB, bgcolor="white", pad=.35, nodesep=.45, ranksep=.55, fontname="DejaVu Sans", label="TaskPilot AI | Technical architecture\n", labelloc=t, fontsize=24];
+ node [shape=box, style="rounded,filled", fillcolor="#F1F5F9", color="#64748B", fontname="DejaVu Sans", fontsize=12, margin=".18,.12"];
+ edge [color="#64748B", fontname="DejaVu Sans", fontsize=10, arrowsize=.7];
+ user [label="User / browser"];
+ subgraph cluster_local { label="Local Python application"; color="#CBD5E1"; style=rounded;
+ ui [label="Streamlit UI | app.py\nInput, trace, result, approval buttons", fillcolor="#E0F2FE"];
+ agent [label="Core agent | agent/core.py\nAgentSession in Streamlit session_state\nPlanning loop: 10 iterations / 25 tool calls\nRetry, fallback, trace and token usage", fillcolor="#EDE9FE"];
+ dispatcher [label="ToolDispatcher | tools/registry.py\n9 JSON tool schemas; argument validation", fillcolor="#DCFCE7"];
+ reads [label="5 read-only tools\nList, search, get, total hours, propose schedule"];
+ gate [label="Approval gate\n4 write tools: create, update, delete, save\nBound action ID; 15-minute expiry\nReject / invalid / expired: no authorized write", fillcolor="#FEF3C7"];
+ db [shape=cylinder, label="SQLite | data/tasks.db\nTasks and schedules"];
+ ui -> agent [label="request / human decision"];
+ agent -> ui [label="result / pending preview", constraint=false];
+ agent -> dispatcher [label="function name + arguments"];
+ dispatcher -> agent [label="tool result / pending action", constraint=false];
+ dispatcher -> reads; dispatcher -> gate;
+ reads -> db [label="read"];
+ gate -> db [label="approved write only"];
+ }
+ user -> ui [dir=both];
+ gemini [label="Google Gemini API (cloud)\ngemini-3.5-flash-lite\ngoogle-genai SDK\nModel precision not disclosed", fillcolor="#DBEAFE"];
+ {rank=same; agent; gemini;}
+ agent -> gemini [label="request + schemas + tool results", dir=both];
+}
