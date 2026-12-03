@@ -1,4 +1,8 @@
 [
   {"id": 1, "title": "Review lecture notes", "deadline": "2026-12-04", "priority": "high", "estimated_hours": 2, "status": "pending"},
-  {"id": 2, "title": "Prepare presentation", "deadline": "2026-12-05", "priority": "medium", "estimated_hours": 3, "status": "pending"}
+  {"id": 2, "title": "Prepare presentation", "deadline": "2026-12-05", "priority": "medium", "estimated_hours": 3, "status": "pending"},
+  {"id": 3, "title": "Implement database tests", "deadline": "2026-12-03", "priority": "high", "estimated_hours": 1.5, "status": "in_progress"},
+  {"id": 4, "title": "Read project rubric", "deadline": "2026-12-02", "priority": "high", "estimated_hours": 0.5, "status": "completed"},
+  {"id": 5, "title": "Practice live demonstration", "deadline": "2026-12-06", "priority": "medium", "estimated_hours": 2, "status": "pending"},
+  {"id": 6, "title": "Organize study materials", "deadline": "2026-12-07", "priority": "low", "estimated_hours": 1, "status": "pending"}
 ]
