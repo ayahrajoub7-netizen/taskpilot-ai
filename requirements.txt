@@ -1,2 +1,2 @@
-streamlit>=1.40,<2
-python-dotenv>=1,<2
+google-genai>=1.0
+openpyxl>=3.1
