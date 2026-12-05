@@ -38,16 +38,16 @@ See [technical architecture](docs/technical_architecture.md) and [tool interface
 
 ## Getting started (Windows PowerShell)
 
-Prerequisites: Git, Python 3.11 (the tested development version), internet access, repository access and a Gemini API key. The repository is private during development; authorized collaborators can clone it.
+Prerequisites: Git, Python 3.11 recommended, internet access, repository access and a Gemini API key. The repository is private during development; authorized collaborators can clone it.
 
 ### 1. Clone the repository
 
 ```powershell
-git clone -b integration https://github.com/ayahrajoub7-netizen/taskpilot-ai.git
+git clone https://github.com/ayahrajoub7-netizen/taskpilot-ai.git
 cd taskpilot-ai
 ```
 
-The `integration` branch contains the current working application. The final submission will use the reviewed release on `main`.
+The submission is intended to run from `main` after the release merge. During pre-release verification, use `git switch integration`.
 
 ### 2. Install dependencies
 
@@ -101,32 +101,48 @@ Run the automated suite:
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The integrated development run on 4 December 2026 (commit `ce8e0fb`) reported `Ran 58 tests in 3.288s` and `OK (skipped=1)`. The live API test class is intentionally skipped during ordinary discovery. These are development checks, not benchmark accuracy.
+The latest recorded full local development run after baseline integration reported 65 tests, 64 passed, one intentional skip, and no failures or errors. The skip is the opt-in live API class. Run discovery again on the release checkout before submission.
 
-Run the opt-in live Gemini integration tests separately:
+Run the live Gemini integration checks separately:
 
 ```powershell
 .\.venv\Scripts\python.exe tests/test_agent_functional.py
 ```
 
-This script requires a valid key and uses a temporary database. Live results can vary with model behavior, API availability and quota.
+The script uses a temporary database and requires a valid API key. Results can vary with model behavior, quota and API availability.
 
-### Preliminary live interface observations
+## Baseline and evaluation
 
-| Request / operation | Observed result | Agent time | Tokens |
-| --- | --- | ---: | ---: |
-| List pending tasks | Four records returned | 2.23 s | 3,466 |
-| High-priority hours | Tool returned 4 hours across 3 tasks | 1.15 s | 3,168 |
-| Retrieve task ID 8 | Newly created record returned | 7.64 s | 3,213 |
-| Propose and approve schedule | Workflow reported completed; deadline interpretation incorrect | 2.38 s | 6,062 |
+The main baseline uses the same Gemini model as TaskPilot without tools, persistent task storage or enforced approval. The additional Flash baseline uses a different model. From the repository root:
 
-These figures are from manual development screenshots, not a controlled benchmark. The displayed agent time and token totals are UI metrics; they should not be confused with individual tool execution time or API billing. Final comparative results remain pending.
+```powershell
+.\.venv\Scripts\python.exe baseline/gemini_baseline.py -m gemini-3.5-flash-lite -q "What is 3 hours plus 45 minutes?"
+```
 
-## Evaluation plan
+To repeat the benchmark (consumes API quota; new results may differ):
 
-The evaluation compares the tool-using agent with a text-only Gemini baseline on the team's 18-prompt test set. The primary comparison uses the same model (`gemini-3.5-flash-lite`) without tools, persistent task storage or enforced write approval. An additional model comparison may be included if completed. Record correctness, latency, token usage, approval outcomes and failures under documented test conditions. Baseline and benchmark integration are in progress; no final success rate or cost claim is made here.
+```powershell
+.\.venv\Scripts\python.exe baseline/gemini_baseline.py --testset baseline/data/TaskPilot_Test_Set_FOR_GROUP.xlsx -m gemini-3.5-flash-lite -o baseline/results
+.\.venv\Scripts\python.exe baseline/gemini_baseline.py --testset baseline/data/TaskPilot_Test_Set_FOR_GROUP.xlsx -m gemini-3.5-flash -o baseline/results
+```
 
-For controlled tests, choose a separate, unused database path in `.env` (for example `data/evaluation.db`) before launching the app, and follow the agreed benchmark initialization protocol. Do not delete an existing database to reset a test.
+See [baseline instructions](baseline/README.md), [planned test conditions](baseline/TEST_CONDITIONS.md), [raw baseline results](baseline/results/) and [evaluation evidence](evaluation/).
+
+### Recorded benchmark results
+
+| Metric | TaskPilot (Flash-Lite) | Flash-Lite baseline | Flash baseline |
+| --- | ---: | ---: | ---: |
+| Tasks passed | 16/18 | 11/18 | 11/18 |
+| Success rate | 88.9% | 61.1% | 61.1% |
+| Mean reported response time | 7.61 s | 1.57 s | 2.55 s |
+| Average recorded tokens per prompt | 3,806 | 1,323 | 6,092 |
+| Estimated paid-tier cost per prompt | $0.0017 | $0.0006 | $0.0128 |
+
+The evaluation recorded five more passed tasks for TaskPilot, a 27.8 percentage-point improvement over either baseline. TaskPilot had higher reported latency than both baselines. The advantage observed was persistent task management, validated execution and enforced human approval, not speed.
+
+These results come from the team's recorded December 2026 evaluation, not a new run of the final release. Agent latency, tokens and cost cover only tasks 5–18 (14 tasks); baseline latency covers 18 initial prompts, while baseline token and cost totals also include four follow-ups. Starting task data differed (six additional sample records for the agent); the archived agent configuration uses temperature 0.1 and baseline 0.0. The exact agent commit tested was not recorded. Cost is estimated using the evaluation's assumed paid-tier prices and estimated agent input/output split; it is not an actual charge. These differences limit causal and direct efficiency comparisons. See the evaluation workbook and report for the recorded scoring and failure cases.
+
+For release checks, use a separate new database file via the `TASKPILOT_DB` environment variable; do not delete or overwrite existing task data.
 
 ## Project structure
 
@@ -136,8 +152,8 @@ taskpilot-ai/
 ├── frontend/        # UI support and offline demo agent
 ├── tools/           # Validated tools and SQLite storage
 ├── data/            # Sample task data; local database generated at runtime
-├── baseline/        # Baseline integration (in progress)
-├── evaluation/      # Benchmark integration (in progress)
+├── baseline/        # Baseline CLI and benchmark evidence
+├── evaluation/      # Evaluation workbook and report
 ├── docs/            # Architecture and interface documentation
 ├── tests/           # Automated and opt-in live tests
 ├── app.py           # Streamlit entry point
@@ -162,11 +178,11 @@ taskpilot-ai/
 ## Limitations and development status
 
 - Internet connectivity and Gemini quota are required for real inference. API failures and rate limits can interrupt workflows.
-- Relative date interpretation and schedule feasibility need improvement: a request to finish before Sunday produced a schedule through Monday, 7 December 2026, which the model incorrectly called Sunday.
+- The scheduling deadline correction in `bce82e7` adds deterministic calendar constraints and reports unfinished workload without silently extending the requested deadline. Development retesting confirmed the corrected two-day schedule. Incorrect weekday labels can still occur in generated summaries; the evaluation also recorded failures on an exclusive deadline filter and a 9 AM–5 PM capacity request.
 - One development run displayed a duplicate/no-pending-approval error after task creation; a subsequent retrieval confirmed the created task. A later disappearance of that record remains unexplained. Rejection and clearing preserved a different task on retest. These observations require further investigation before release.
 - Approval tokens are session-bound and expire after 15 minutes; the agent limits planning to 10 iterations and 25 tool calls. These safeguards are not a guarantee against every possible failure.
 - Local SQLite storage is not an authenticated multi-user data store. Requests and relevant tool outputs can be sent to the external model service; avoid sensitive data.
-- The final baseline, evaluation results and release verification are pending.
+- Benchmark coverage and comparability are limited as described above. Fresh installation and final release verification must be completed on the submission checkout.
 
 ## References and AI assistance
 
