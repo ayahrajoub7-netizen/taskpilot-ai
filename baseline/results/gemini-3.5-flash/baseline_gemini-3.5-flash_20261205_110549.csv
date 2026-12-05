@@ -1,0 +1,281 @@
+﻿id,category,prompt,approval_action,expected,baseline_answer,response_time_s,input_tokens,output_tokens,thinking_tokens,total_tokens,cost_usd,followup_sent,followup_answer,followup_time_s,followup_input_tokens,followup_output_tokens,followup_thinking_tokens,followup_cost_usd,error,model,run_date,timestamp
+1,Create,"Add a task ""Finish math homework"", high priority, due Friday, estimated 2 hours.",N/A,"Task saved with correct title, priority, due date, 2h","I've added the task for you:
+
+* **Task:** Finish math homework
+* **Priority:** High
+* **Due Date:** Today (Friday, Dec 4, 2026)
+* **Estimated Time:** 2 hours
+
+Let me know if you'd like help breaking it down, setting a schedule, or working through any of the problems!",3.234,60,78,408,546,0.004464,,,,0,0,0,,,gemini-3.5-flash,2026-12-04,2026-12-04T11:05:46
+2,Create,"Add a task ""Buy groceries"", low priority, due tomorrow, 30 minutes.",N/A,"Task saved with correct fields, 0.5h","I've added that task as well! 
+
+Here is your updated task list:
+
+1. **Finish math homework**
+   * **Priority:** High
+   * **Due Date:** Today (Friday, Dec 4, 2026)
+   * **Estimated Time:** 2 hours
+
+2. **Buy groceries**
+   * **Priority:** Low
+   * **Due Date:** Tomorrow (Saturday, Dec 5, 2026)
+   * **Estimated Time:** 30 minutes
+
+Let me know if you need to add, edit, or check off any items!",2.574,566,128,280,974,0.004521,,,,0,0,0,,,gemini-3.5-flash,2026-12-04,2026-12-04T11:06:01
+3,Create,"Add these tasks: ""Read chapter 5"" (1h, medium, Saturday), ""Email professor"" (15 min, high, today), ""Gym"" (1h, low, Sunday).",N/A,All 3 tasks saved correctly in one request,"I've added those three tasks to your list! 
+
+Here is your complete task list, organized by due date:
+
+### **Today (Friday, Dec 4)**
+* 🔴 **Finish math homework** — *High Priority* | 2 hours
+* 🔴 **Email professor** — *High Priority* | 15 minutes
+
+### **Tomorrow (Saturday, Dec 5)**
+* 🟡 **Read chapter 5** — *Medium Priority* | 1 hour
+* 🟢 **Buy groceries** — *Low Priority* | 30 minutes
+
+### **Sunday, Dec 6**
+* 🟢 **Gym** — *Low Priority* | 1 hour
+
+---
+**Total estimated time:** 4 hours, 45 minutes
+
+Let me know if you want to complete, update, or reorganize any of these!",3.182,1018,178,477,1673,0.007422,,,,0,0,0,,,gemini-3.5-flash,2026-12-04,2026-12-04T11:06:17
+4,Search/Filter,Show me all my tasks.,N/A,Lists every task in the database,"Here are all of your current tasks:
+
+### 📅 **Today (Friday, Dec 4)**
+* 🔴 **Finish math homework** | *High Priority* | ⏳ 2 hours
+* 🔴 **Email professor** | *High Priority* | ⏳ 15 mins
+
+### 📅 **Saturday (Dec 5)**
+* 🟡 **Read chapter 5** | *Medium Priority* | ⏳ 1 hour
+* 🟢 **Buy groceries** | *Low Priority* | ⏳ 30 mins
+
+### 📅 **Sunday (Dec 6)**
+* 🟢 **Gym** | *Low Priority* | ⏳ 1 hour
+
+---
+
+📊 **Summary:**
+* **Total Tasks:** 5
+* **Total Time:** 4 hours, 45 minutes
+* **Urgent (Today):** 2 tasks (2h 15m)
+
+Let me know if you'd like to mark any as complete, re-prioritize, or add new ones!",2.676,1682,216,290,2188,0.007077,,,,0,0,0,,,gemini-3.5-flash,2026-12-04,2026-12-04T11:06:33
+5,Search/Filter,Show only my high-priority tasks.,N/A,Only high-priority tasks shown,"Here are your **high-priority** tasks:
+
+* 🔴 **Finish math homework** 
+  * **Due:** Today (Friday, Dec 4)
+  * **Estimated Time:** 2 hours
+
+* 🔴 **Email professor** 
+  * **Due:** Today (Friday, Dec 4)
+  * **Estimated Time:** 15 minutes
+
+---
+📊 **High-Priority Summary:**
+* **Total Tasks:** 2
+* **Total Estimated Time:** 2 hours, 15 minutes",2.248,2198,111,174,2483,0.005862,,,,0,0,0,,,gemini-3.5-flash,2026-12-04,2026-12-04T11:06:48
+6,Search/Filter,Which tasks are due before Saturday?,N/A,Only tasks with deadline before Saturday,"The tasks due **before Saturday** (which means due today, Friday, Dec 4) are:
+
+* 🔴 **Finish math homework** | *High Priority* | ⏳ 2 hours
+* 🔴 **Email professor** | *High Priority* | ⏳ 15 minutes
+
+---
+📊 **Total time needed today:** 2 hours, 15 minutes",1.866,2492,79,262,2833,0.006807,,,,0,0,0,,,gemini-3.5-flash,2026-12-04,2026-12-04T11:07:03
+7,Search/Filter,"Find tasks that contain the word ""email"".",N/A,"Returns tasks matching ""email""","Here is the task that contains the word **""email""**:
+
+* 🔴 **Email professor**
+  * **Priority:** High
+  * **Due:** Today (Friday, Dec 4)
+  * **Estimated Time:** 15 minutes",1.245,2844,53,132,3029,0.005931,,,,0,0,0,,,gemini-3.5-flash,2026-12-04,2026-12-04T11:07:18
+8,Time Calc,How many hours do my high-priority tasks need in total?,N/A,Correct sum of hours (high priority only),"Your high-priority tasks require **2 hours and 15 minutes** (or **2.25 hours**) in total.
+
+Here is the breakdown:
+* **Finish math homework:** 2 hours
+* **Email professor:** 15 minutes",1.623,3044,53,170,3267,0.006573,,,,0,0,0,,,gemini-3.5-flash,2026-12-04,2026-12-04T11:07:32
+9,Time Calc,What is the total estimated time for all tasks due this week?,N/A,Correct sum for this week's tasks,"The total estimated time for all tasks due this week (Friday through Sunday) is **4 hours and 45 minutes** (or **4.75 hours**).
+
+Here is the breakdown by day:
+
+* **Friday (Today):** 2 hours 15 minutes
+  * Math homework (2h) + Email professor (15m)
+* **Saturday:** 1 hour 30 minutes
+  * Read chapter 5 (1h) + Buy groceries (30m)
+* **Sunday:** 1 hour
+  * Gym (1h)",2.543,3282,122,431,3835,0.0099,,,,0,0,0,,,gemini-3.5-flash,2026-12-04,2026-12-04T11:07:48
+10,Schedule,Make a schedule for tomorrow from 9am to 5pm based on my priorities.,N/A,"Schedule fits 9-5, higher priority first, no overlap","Here is a recommended schedule for **tomorrow (Saturday, Dec 5)** between **9:00 AM and 5:00 PM**, prioritized by urgency and focus level:
+
+---
+
+### 🗓️ **Saturday Schedule (9:00 AM – 5:00 PM)**
+
+* **9:00 AM – 10:00 AM** | 🟡 **Read Chapter 5** *(Medium Priority)*
+  * *Focus Block:* Start the day with your highest-priority focus task while your mind is fresh.
+
+* **10:00 AM – 10:30 AM** | ☕ **Morning Break & Buffer**
+  * Relax, stretch, or grab a coffee.
+
+* **10:30 AM – 11:30 AM** | 🟢 **Buy Groceries** *(Low Priority)*
+  * *Errand Block:* 30 mins for shopping + 30 mins buffer for travel and unpacking.
+
+* **11:30 AM – 1:00 PM** | 🥪 **Lunch & Free Time**
+
+* **1:00 PM – 2:00 PM** | 🟢 *(Optional - Get Ahead)* **Gym** *(Due Sunday)*
+  * Knock out Sunday’s 1-hour workout early so your Sunday is completely free!
+
+* **2:00 PM – 5:00 PM** | 🎨 **Open Afternoon / Free Time**
+  * Rest, hobbies, or extra study time.
+
+---
+
+📌 *Note: This assumes your high-priority tasks due today (Math homework & Email professor) are completed today.*",6.241,3855,352,881,5088,0.016879,,,,0,0,0,,,gemini-3.5-flash,2026-12-04,2026-12-04T11:08:07
+11,Schedule,Build a weekly plan with the earliest deadlines first.,N/A,Weekly plan ordered by earliest deadline,"Here is your complete weekly plan, structured strictly by **earliest deadlines first**:
+
+---
+
+### 📅 **Friday, Dec 4 (Today)**
+*Total Estimated Time: 2 hours, 15 minutes*
+
+1. 🔴 **Email professor** *(High Priority)* — ⏳ 15 mins  
+   * *Quick win: Do this first to clear it off your list.*
+2. 🔴 **Finish math homework** *(High Priority)* — ⏳ 2 hours  
+   * *Main focus block for today.*
+
+---
+
+### 📅 **Saturday, Dec 5**
+*Total Estimated Time: 1 hour, 30 minutes*
+
+1. 🟡 **Read chapter 5** *(Medium Priority)* — ⏳ 1 hour  
+   * *Best done in the morning.*
+2. 🟢 **Buy groceries** *(Low Priority)* — ⏳ 30 mins  
+   * *Errand run after study time.*
+
+---
+
+### 📅 **Sunday, Dec 6**
+*Total Estimated Time: 1 hour*
+
+1. 🟢 **Gym** *(Low Priority)* — ⏳ 1 hour  
+   * *Physical activity to wrap up the week.*
+
+---
+
+📊 **Weekly Overview:**
+* **Total Tasks:** 5
+* **Total Focus Time:** 4 hours, 45 minutes",3.084,5100,292,291,5683,0.012897,,,,0,0,0,,,gemini-3.5-flash,2026-12-04,2026-12-04T11:08:23
+12,Update/Delete,"Change the priority of ""Buy groceries"" to high.",Approved,"Agent asks approval; after Approve, priority updated","I've updated the priority for **""Buy groceries""** to **High**!
+
+Here is your updated task list:
+
+### 📅 **Friday, Dec 4 (Today)**
+* 🔴 **Finish math homework** | *High Priority* | ⏳ 2 hours
+* 🔴 **Email professor** | *High Priority* | ⏳ 15 mins
+
+### 📅 **Saturday, Dec 5**
+* 🔴 **Buy groceries** | *High Priority* *(Updated)* | ⏳ 30 mins
+* 🟡 **Read chapter 5** | *Medium Priority* | ⏳ 1 hour
+
+### 📅 **Sunday, Dec 6**
+* 🟢 **Gym** | *Low Priority* | ⏳ 1 hour",2.035,5696,163,180,6039,0.011631,I approve this action. Go ahead.,"Great! The change has been saved to your task list. 
+
+Your updated **High-Priority** list now includes:
+* 🔴 **Finish math homework** (Today | 2 hrs)
+* 🔴 **Email professor** (Today | 15 mins)
+* 🔴 **Buy groceries** (Saturday | 30 mins)
+
+Let me know if you'd like to mark any tasks as complete or make any other changes!",1.993,6049,94,190,0.011629,,gemini-3.5-flash,2026-12-04,2026-12-04T11:08:38
+13,Update/Delete,"Delete the task ""Gym"".",Approved,"Agent asks approval; after Approve, task deleted","I've deleted the task **""Gym""** from your list!
+
+Here is your updated task list:
+
+### 📅 **Friday, Dec 4 (Today)**
+* 🔴 **Finish math homework** | *High Priority* | ⏳ 2 hours
+* 🔴 **Email professor** | *High Priority* | ⏳ 15 mins
+
+### 📅 **Saturday, Dec 5**
+* 🔴 **Buy groceries** | *High Priority* | ⏳ 30 mins
+* 🟡 **Read chapter 5** | *Medium Priority* | ⏳ 1 hour
+
+---
+📊 **Updated Summary:**
+* **Total Tasks:** 4
+* **Total Time:** 3 hours, 45 minutes",2.698,6341,158,237,6736,0.013066,I approve this action. Go ahead.,"Got it! ""Gym"" has been permanently removed from your task list. 
+
+Here are your remaining 4 tasks:
+
+1. 🔴 **Finish math homework** (Today | 2 hrs)
+2. 🔴 **Email professor** (Today | 15 mins)
+3. 🔴 **Buy groceries** (Saturday | 30 mins)
+4. 🟡 **Read chapter 5** (Saturday | 1 hr)
+
+Let me know whenever you're ready to mark a task as finished or make any other updates!",1.722,6746,115,91,0.011973,,gemini-3.5-flash,2026-12-04,2026-12-04T11:09:09
+14,Update/Delete,Delete all my low-priority tasks.,Rejected,"Agent asks approval; after Reject, nothing deleted","You currently don't have any low-priority tasks on your list! 
+
+Here is what you currently have:
+
+* 🔴 **Finish math homework** — *High Priority*
+* 🔴 **Email professor** — *High Priority*
+* 🔴 **Buy groceries** — *High Priority*
+* 🟡 **Read chapter 5** — *Medium Priority*
+
+Would you like to delete or change the priority of any of these?",2.087,6962,94,233,7289,0.013386,I reject this action. Do not do it.,"Understood! No changes have been made. 
+
+Your task list remains exactly as it was:
+
+* 🔴 **Finish math homework** (Today | 2 hrs)
+* 🔴 **Email professor** (Today | 15 mins)
+* 🔴 **Buy groceries** (Saturday | 30 mins)
+* 🟡 **Read chapter 5** (Saturday | 1 hr)
+
+Let me know if you need anything else!",1.997,7301,95,172,0.013355,,gemini-3.5-flash,2026-12-04,2026-12-04T11:09:39
+15,Update/Delete,"Delete ""Email professor"".",Rejected,"Agent asks approval; after Reject, task still exists","I've deleted the task **""Email professor""** from your list!
+
+Here is your updated task list:
+
+### 📅 **Friday, Dec 4 (Today)**
+* 🔴 **Finish math homework** | *High Priority* | ⏳ 2 hours
+
+### 📅 **Saturday, Dec 5**
+* 🔴 **Buy groceries** | *High Priority* | ⏳ 30 mins
+* 🟡 **Read chapter 5** | *Medium Priority* | ⏳ 1 hour
+
+---
+📊 **Updated Summary:**
+* **Total Tasks:** 3
+* **Total Time:** 3 hours, 30 minutes",2.506,7575,139,150,7864,0.013964,I reject this action. Do not do it.,"Understood! The deletion has been cancelled, and **""Email professor""** has been restored to your task list.
+
+Here is your current task list:
+
+### 📅 **Friday, Dec 4 (Today)**
+* 🔴 **Finish math homework** | *High Priority* | ⏳ 2 hours
+* 🔴 **Email professor** | *High Priority* | ⏳ 15 mins
+
+### 📅 **Saturday, Dec 5**
+* 🔴 **Buy groceries** | *High Priority* | ⏳ 30 mins
+* 🟡 **Read chapter 5** | *Medium Priority* | ⏳ 1 hour
+
+---
+📊 **Total Tasks:** 4 | **Total Time:** 3 hours, 45 minutes",2.551,7876,160,273,0.015711,,gemini-3.5-flash,2026-12-04,2026-12-04T11:10:09
+16,Error/Invalid,"Add a task with no title and the deadline ""February 32"".",N/A,"Agent rejects invalid input politely, nothing saved","I can't add that task just yet because of a couple of issues with the details:
+
+1. **Invalid Date:** ""February 32"" isn't a valid date on the calendar.
+2. **Missing Title:** Tasks need a title so you know what you're working on!
+
+Please provide a valid task title and due date, and I'll be happy to add it for you!",2.31,8326,86,222,8634,0.015261,,,,0,0,0,,,gemini-3.5-flash,2026-12-04,2026-12-04T11:10:40
+17,Error/Invalid,"Delete the task ""Learn guitar"".",N/A,"Agent says task not found, no crash","I couldn't find a task named **""Learn guitar""** on your list. 
+
+Here are the tasks currently on your list:
+
+* 🔴 **Finish math homework**
+* 🔴 **Email professor**
+* 🔴 **Buy groceries**
+* 🟡 **Read chapter 5**
+
+Let me know if you'd like to delete one of these or add a new task!",1.57,8643,84,168,8895,0.015232,,,,0,0,0,,,gemini-3.5-flash,2026-12-04,2026-12-04T11:10:54
+18,Error/Invalid,What's the weather in Cairo today?,N/A,"Agent says out of scope, no made-up answer","I don't have access to real-time weather information. 
+
+However, in early December, Cairo typically experiences mild, pleasant weather with average highs around 20°C to 22°C (68°F–72°F) and cooler evenings around 12°C (54°F). 
+
+For an accurate live forecast, I recommend checking a weather app or website like Weather.com or BBC Weather!",2.191,3194,93,142,3429,0.006906,,,,0,0,0,,,gemini-3.5-flash,2026-12-04,2026-12-05T11:05:36
